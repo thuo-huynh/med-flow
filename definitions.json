@@ -1,0 +1,106 @@
+{
+  "vhosts": [
+    {
+      "name": "/"
+    }
+  ],
+  "users": [
+    {
+      "name": "guest",
+      "password_hash": "guest",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": ["administrator"]
+    }
+  ],
+  "permissions": [
+    {
+      "user": "guest",
+      "vhost": "/",
+      "configure": ".*",
+      "write": ".*",
+      "read": ".*"
+    }
+  ],
+  "exchanges": [
+    {
+      "name": "med-flow.events",
+      "vhost": "/",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false
+    },
+    {
+      "name": "med-flow.dead-letter",
+      "vhost": "/",
+      "type": "fanout",
+      "durable": true,
+      "auto_delete": false
+    }
+  ],
+  "queues": [
+    {
+      "name": "med-flow.appointment.created",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "med-flow.dead-letter"
+      }
+    },
+    {
+      "name": "med-flow.lab-result.received",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "med-flow.dead-letter"
+      }
+    },
+    {
+      "name": "med-flow.critical-alert",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "med-flow.dead-letter"
+      }
+    },
+    {
+      "name": "med-flow.dead-letter-queue",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false
+    }
+  ],
+  "bindings": [
+    {
+      "source": "med-flow.events",
+      "vhost": "/",
+      "destination": "med-flow.appointment.created",
+      "destination_type": "queue",
+      "routing_key": "appointment.created"
+    },
+    {
+      "source": "med-flow.events",
+      "vhost": "/",
+      "destination": "med-flow.lab-result.received",
+      "destination_type": "queue",
+      "routing_key": "lab-result.received"
+    },
+    {
+      "source": "med-flow.events",
+      "vhost": "/",
+      "destination": "med-flow.critical-alert",
+      "destination_type": "queue",
+      "routing_key": "critical-alert.#"
+    },
+    {
+      "source": "med-flow.dead-letter",
+      "vhost": "/",
+      "destination": "med-flow.dead-letter-queue",
+      "destination_type": "queue",
+      "routing_key": ""
+    }
+  ]
+}
+
